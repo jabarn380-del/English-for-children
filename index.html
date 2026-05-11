@@ -1,0 +1,266 @@
+><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn English with Nana 🐻</title>
+    <style>
+        :root {
+            --bg-color: #fff9e6; /* لون دافئ للأطفال */
+            --text-color: #4a4a4a;
+            --card-bg: #ffffff;
+            --btn-color: #ff9f43;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #2c3e50;
+            --text-color: #f1f2f6;
+            --card-bg: #34495e;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            transition: 0.3s;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-theme {
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 50px;
+            border: 2px solid var(--btn-color);
+            background: white;
+            font-weight: bold;
+        }
+
+        /* الحروف الملونة */
+        .alphabet-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 900px;
+            margin-bottom: 30px;
+        }
+
+        .letter {
+            font-size: 1.8rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--card-bg);
+            cursor: pointer;
+            box-shadow: 0 4px 0px #ddd;
+            transition: 0.2s;
+        }
+
+        .letter:active { transform: translateY(4px); box-shadow: none; }
+
+        /* منطقة التعليم والاختبار */
+        .learning-box {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            border: 5px solid #ffcc00;
+        }
+
+        .word-visual {
+            font-size: 5rem;
+            margin-bottom: 10px;
+        }
+
+        .word-text-hint {
+            font-size: 2.5rem;
+            color: #2e86de;
+            margin: 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .hidden { display: none; }
+
+        input[type="text"] {
+            font-size: 1.8rem;
+            padding: 12px;
+            border-radius: 20px;
+            border: 3px solid #ced4da;
+            width: 80%;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .error {
+            animation: shake 0.5s;
+            border-color: #ff6b6b !important;
+            background-color: #ffeded;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .bear-corner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 6rem;
+            transition: transform 0.3s;
+        }
+
+        .nav-btns button {
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 15px;
+            border: none;
+            background: #1dd1a1;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .action-btn {
+            background: #ff6b6b !important;
+            font-size: 1.2rem;
+            margin-top: 20px !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Learn with Nana 🐻</h1>
+        <button class="btn-theme" onclick="toggleTheme()">Day/Night 🌓</button>
+    </div>
+
+    <div class="nav-btns" id="categories"></div>
+
+    <div class="alphabet-section" id="alphabet"></div>
+
+    <div class="learning-box">
+        <div class="word-visual" id="emoji">👋</div>
+        
+        <!-- مرحلة رؤية الكلمة -->
+        <div id="learning-phase">
+            <div class="word-text-hint" id="word-hint">HELLO</div>
+            <button class="action-btn" onclick="startQuizPhase()" style="background: #48dbfb !important;">حفظت الكلمة؟ ابدأ التحدي! 🚀</button>
+        </div>
+
+        <!-- مرحلة الكتابة -->
+        <div id="quiz-phase" class="hidden">
+            <p>اكتب الكلمة الآن:</p>
+            <input type="text" id="user-input" placeholder="..." autocomplete="off">
+            <br>
+            <button class="action-btn" onclick="checkAnswer()">تحقق من الإجابة ✅</button>
+        </div>
+
+        <br>
+        <button onclick="speakCurrent()" style="background: #a29bfe; border:none; padding:10px; border-radius:10px; color:white; cursor:pointer;">اسمع النطق 🔊</button>
+    </div>
+
+    <div class="bear-corner" id="bear">🐻</div>
+
+    <script>
+        const categories = {
+            "Animals 🦁": [{w:"Lion", e:"🦁"}, {w:"Cat", e:"🐱"}, {w:"Dog", e:"🐶"}, {w:"Rabbit", e:"🐰"}],
+            "Fruits 🍎": [{w:"Apple", e:"🍎"}, {w:"Banana", e:"🍌"}, {w:"Grapes", e:"🍇"}],
+            "Vegetables 🥦": [{w:"Carrot", e:"🥕"}, {w:"Corn", e:"🌽"}, {w:"Tomato", e:"🍅"}],
+            "Nature 🌳": [{w:"Tree", e:"🌳"}, {w:"Sun", e:"☀️"}, {w:"Flower", e:"🌸"}]
+        };
+
+        let currentWord = "Hello";
+        const bear = document.getElementById('bear');
+        const userInput = document.getElementById('user-input');
+
+        // إنشاء أزرار الفئات
+        const catContainer = document.getElementById('categories');
+        for (let key in categories) {
+            let btn = document.createElement('button');
+            btn.innerText = key;
+            btn.onclick = () => showWord(categories[key][Math.floor(Math.random()*categories[key].length)]);
+            catContainer.appendChild(btn);
+        }
+
+        // إنشاء الحروف الملونة
+        const alphaBox = document.getElementById('alphabet');
+        const colors = ['#FF6B6B', '#48DBFB', '#1DD1A1', '#FECA57', '#FF9FF3', '#54A0FF', '#5F27CD'];
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').forEach((l, i) => {
+            let div = document.createElement('div');
+            div.className = 'letter';
+            div.innerText = l;
+            div.style.color = colors[i % colors.length];
+            div.onclick = () => {
+                speak(l);
+                showWord({w: l, e: "🔤"});
+            };
+            alphaBox.appendChild(div);
+        });
+
+        function showWord(obj) {
+            currentWord = obj.w;
+            document.getElementById('emoji').innerText = obj.e;
+            document.getElementById('word-hint').innerText = obj.w;
+            
+            // العودة لوضع التعليم
+            document.getElementById('learning-phase').classList.remove('hidden');
+            document.getElementById('quiz-phase').classList.add('hidden');
+            userInput.classList.remove('error');
+            userInput.value = "";
+            bear.innerText = "🐻";
+            speak(obj.w);
+        }
+
+        function startQuizPhase() {
+            document.getElementById('learning-phase').classList.add('hidden');
+            document.getElementById('quiz-phase').classList.remove('hidden');
+            userInput.focus();
+        }
+
+        function checkAnswer() {
+            if (userInput.value.toLowerCase().trim() === currentWord.toLowerCase()) {
+                bear.innerText = "😊"; 
+                speak("Great job! Correct");
+                alert("ممتاز! إجابة صحيحة");
+            } else {
+                bear.innerText = "🫣"; 
+                userInput.classList.add('error');
+                speak("Wrong, try again");
+                setTimeout(() => userInput.classList.remove('error'), 500);
+            }
+        }
+
+        function speak(text) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'en-US';
+            window.speechSynthesis.speak(msg);
+        }
+
+        function speakCurrent() { speak(currentWord); }
+
+        function toggleTheme() {
+            document.body.setAttribute('data-theme', 
+                document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+            );
+        }
+    </script>
+</body>
+</html>
